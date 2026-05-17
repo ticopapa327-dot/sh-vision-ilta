@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SH-VISION ILTA 国际物流追踪助手</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+<nav class="topbar">
+    <div class="brand-block">
+        <div class="brand-logo">SH-VISION</div>
+        <div>
+            <div class="topbar-title">SH-VISION ILTA 国际物流追踪助手</div>
+            <div class="topbar-subtitle">International Logistics Trace Assistant</div>
+        </div>
+    </div>
+    <form method="post" action="{{ url_for('web.logout') }}">
+        <span class="me-3 text-muted">{{ username }}</span>
+        <button class="btn btn-outline-secondary btn-sm" type="submit">退出</button>
+    </form>
+</nav>
+
+<main class="container-fluid app-shell">
+    <section class="query-band">
+        <div class="query-content">
+            <h1>一键查询国际物流状态</h1>
+            <p class="query-lead">面向外贸与供应链新手的极简物流追踪工作台</p>
+            <form id="queryForm" class="query-form">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input id="queryInput" class="form-control" placeholder="输入箱号、提单号或船名航次" autocomplete="off">
+                    <button id="queryButton" class="btn btn-primary" type="submit">
+                        <span class="button-text">查询</span>
+                        <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="query-examples">示例：箱号 MSKU1234567；提单号 MOLU1234567；船名 MAERSK EMDEN</div>
+            </form>
+        </div>
+    </section>
+
+    <section class="workspace-grid">
+        <div class="result-area">
+            <ul class="nav nav-tabs" id="queryTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="container-tab" data-bs-toggle="tab" data-bs-target="#container-pane" type="button" role="tab">集装箱跟踪</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="vessel-tab" data-bs-toggle="tab" data-bs-target="#vessel-pane" type="button" role="tab">船舶实时定位</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="bill-tab" data-bs-toggle="tab" data-bs-target="#bill-pane" type="button" role="tab">提单/货物状态</button>
+                </li>
+            </ul>
+            <div class="tab-content result-panel">
+                <div class="tab-pane fade show active" id="container-pane" role="tabpanel">
+                    <div class="empty-state">输入箱号后自动展示订舱、装船、起航、中转、到港、提货节点。</div>
+                </div>
+                <div class="tab-pane fade" id="vessel-pane" role="tabpanel">
+                    <div class="empty-state">输入船名或航次后自动展示船舶定位、航速、目的港和航线。</div>
+                </div>
+                <div class="tab-pane fade" id="bill-pane" role="tabpanel">
+                    <div class="empty-state">输入提单号后自动展示装船、报关、中转、到港等货物节点。</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="side-area">
+            <section class="map-panel">
+                <div class="section-title">地图定位</div>
+                <div id="map"></div>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-title">物流术语小词典</div>
+                <div id="terms" class="terms-grid"></div>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-title">新手操作教程</div>
+                <ol class="guide-list">
+                    <li>找到箱号、提单号或船名航次。</li>
+                    <li>粘贴到顶部输入框。</li>
+                    <li>点击查询，系统自动识别类型。</li>
+                    <li>先看当前状态，再看时间线和地图。</li>
+                </ol>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-title">免费公开查询渠道</div>
+                <div id="channelList" class="channel-list"></div>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-title">船公司前缀速查</div>
+                <div id="prefixList" class="prefix-list"></div>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-title">常见问题</div>
+                <div class="faq-item"><strong>不知道输入什么？</strong><span>优先输入箱号，其次输入提单号，也可以输入船名。</span></div>
+                <div class="faq-item"><strong>查不到怎么办？</strong><span>确认编号是否完整，或等待船公司更新节点。</span></div>
+                <div class="faq-item"><strong>时间怎么看？</strong><span>页面时间统一按北京时间展示。</span></div>
+                <div class="faq-item"><strong>状态不一致怎么办？</strong><span>以船公司官方平台、货代通知和目的港代理反馈为准。</span></div>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-title">异常排查清单</div>
+                <div class="faq-item"><strong>查不到编号</strong><span>先核对空格、横杠、字母 O 和数字 0，再换箱号、提单号或订舱号。</span></div>
+                <div class="faq-item"><strong>状态停滞</strong><span>同一节点超过 48 小时无变化时，用官方入口复核并联系货代确认。</span></div>
+                <div class="faq-item"><strong>预计到港过期</strong><span>优先确认是否中转、甩柜、改船或港口拥堵。</span></div>
+                <div class="faq-item"><strong>船名重复</strong><span>使用国际海事组织编号或水上移动通信业务标识码查询。</span></div>
+            </section>
+
+            <section class="helper-panel">
+                <div class="section-head">
+                    <div class="section-title">查询历史</div>
+                    <a class="link-button" href="{{ url_for('web.api_history_export') }}">导出</a>
+                </div>
+                <div id="historyList" class="history-list"></div>
+            </section>
+        </aside>
+    </section>
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-body"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    window.ILTA_ENDPOINTS = {
+        query: "{{ url_for('web.api_query') }}",
+        history: "{{ url_for('web.api_history') }}",
+        terms: "{{ url_for('web.api_terms') }}",
+        channels: "{{ url_for('web.api_channels') }}",
+        prefixes: "{{ url_for('web.api_prefixes') }}",
+        historyExport: "{{ url_for('web.api_history_export') }}"
+    };
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

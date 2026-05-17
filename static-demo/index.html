@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SH-VISION ILTA 国际物流追踪助手</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <style>
+    :root{--ink:#1d2b3a;--muted:#66758a;--line:#d8e0ea;--primary:#1769aa;--primary-dark:#0d4f86;--bg:#f5f7fa;--ok:#147d64;--warn:#a8660a}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif}
+    .topbar{min-height:64px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px}.logo{height:36px;min-width:94px;display:grid;place-items:center;border-radius:6px;background:var(--primary);color:#fff;font-size:12px;font-weight:800}
+    .title{font-size:20px;font-weight:750}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+    .shell{padding:24px 28px 34px}.query-band{border:1px solid var(--line);border-radius:8px;background:linear-gradient(90deg,#f7fbff,#edf4f9);padding:30px;margin-bottom:22px}
+    .query-band h1{font-size:30px;font-weight:760;margin:0 0 8px}.lead{color:var(--muted);margin:0 0 18px}
+    .query-form .input-group{box-shadow:0 10px 28px rgba(23,105,170,.08)}.query-form .form-control{min-height:58px;font-size:18px}.query-form .btn{min-width:120px;background:var(--primary);border-color:var(--primary)}.input-preview{display:none;margin-top:12px;border:1px solid #cfe0ed;border-radius:8px;background:#fbfdff;padding:10px 12px;color:var(--ink)}.input-preview strong{color:var(--primary-dark)}.input-preview span{color:var(--muted);font-size:13px}
+    .examples{margin-top:10px;color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:minmax(0,1fr)390px;gap:22px}
+    .main,.side section{background:#fff;border:1px solid var(--line);border-radius:8px}.nav-tabs{padding:0 16px;background:#fbfcfd;border-radius:8px 8px 0 0}.nav-link{min-height:52px}
+    .panel{padding:22px;min-height:560px}.empty{border:1px dashed #bcc9d7;background:#fafcfe;color:var(--muted);border-radius:8px;padding:36px;text-align:center}
+    .head{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px}.head h2{font-size:23px;font-weight:760;margin:0}.head p{margin:4px 0 0;color:var(--muted)}
+    .badge-soft{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border-radius:6px;background:#eaf3fb;color:var(--primary-dark);font-size:13px;white-space:nowrap}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.summary-item{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fbfcfd;min-height:78px}
+    .label{color:var(--muted);font-size:13px}.value{font-size:17px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.notice{border-left:4px solid var(--warn);background:#fff7e8;color:#6f4a12;border-radius:6px;padding:10px 12px;margin-bottom:18px}
+    .quality,.business,.checklist-panel{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:18px;background:#fbfcfd}.quality{border-left:4px solid var(--warn)}.quality.ok{border-left-color:var(--ok)}.checklist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.checklist-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;border:1px solid #e1e9f1;border-radius:8px;background:#fff;padding:10px}.checklist-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;background:#eaf3fb;color:var(--primary-dark)}.checklist-item .checklist-icon{display:grid}.checklist-item strong,.checklist-item>span{display:block}.checklist-item span span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+    .status-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.status-card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px}.status-card strong{display:block}.status-card span{display:block;margin-top:4px;color:var(--muted);font-size:14px}.copy-btn{border:1px solid #bfd0df;background:#fff;color:var(--primary-dark);border-radius:6px;padding:6px 10px}
+    .progress-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:18px}.progress-step{display:grid;justify-items:center;gap:6px;color:var(--muted);font-size:13px}.progress-step span{width:100%;height:7px;border-radius:999px;background:#dbe4ed}.progress-step.done{color:var(--primary-dark);font-weight:750}.progress-step.done span{background:var(--primary)}
+    .business-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mini{font-weight:750;font-size:14px;margin-bottom:8px}.platforms,.portal-list{display:grid;gap:8px}.portal-row{display:grid;grid-template-columns:minmax(0,1fr)42px;gap:8px}.platform{display:flex;justify-content:space-between;gap:12px;text-decoration:none;color:var(--ink);border:1px solid #d8e5ef;border-radius:8px;background:#fff;padding:11px 12px}.platform:hover{color:var(--primary-dark);border-color:var(--primary)}.portal-copy{border:1px solid #d8e5ef;border-radius:8px;background:#fff;color:var(--primary-dark)}
+    .platform strong,.platform small{display:block}.platform small{color:var(--muted);margin-top:3px}.list{margin:0;padding-left:18px;color:var(--muted)}
+    .timeline{display:grid;gap:12px}.node{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px}.step{font-weight:750;color:var(--primary-dark);padding-top:4px}.card-node{border:1px solid var(--line);border-radius:8px;padding:12px 14px}.time{font-weight:750}.meta{color:var(--muted);margin-top:4px}.status{display:inline-flex;margin-top:8px;padding:3px 8px;border-radius:6px;background:#edf8f4;color:var(--ok);font-size:13px}
+    .side{display:grid;gap:16px;align-content:start}.side section{padding:16px}.section-title{font-weight:750;margin-bottom:12px}#map{height:290px;border-radius:8px;border:1px solid var(--line)}
+    .chips,.channels,.example-actions{display:flex;flex-wrap:wrap;gap:8px}.chip,.example-chip{border:1px solid #bfd0df;background:#f8fbfe;border-radius:6px;padding:6px 9px;font-size:13px;color:var(--ink)}.example-chip{cursor:pointer}.channel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:7px 9px;border:1px solid #e2e9f1;border-radius:6px;color:var(--ink);text-decoration:none;background:#fbfcfd}.prefix-list{display:grid;gap:7px}.prefix-card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:9px;align-items:center;width:100%;padding:8px 9px;border:1px solid #e2e9f1;border-radius:6px;color:var(--ink);text-decoration:none;background:#fbfcfd}.prefix-code{font-weight:800;color:var(--primary-dark)}.prefix-meta{display:block;color:var(--muted);font-size:13px}
+    .faq{display:grid;gap:3px;padding:10px 0;border-top:1px solid #eef2f6}.faq:first-of-type{border-top:0;padding-top:0}.faq span{color:var(--muted);font-size:14px}.guide{margin:0;padding-left:20px}.guide li+li{margin-top:8px}
+    .history{display:grid;gap:8px}.history button{border:1px solid #e5ebf2;border-radius:8px;background:#fbfcfd;padding:10px;text-align:left;color:var(--ink)}.history strong{display:block;overflow-wrap:anywhere}.history span{display:block;color:var(--muted);font-size:13px;margin-top:3px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.link-btn{border:0;background:transparent;color:var(--primary-dark);font-size:13px}
+    @media(max-width:1100px){.grid{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.topbar,.shell{padding-left:16px;padding-right:16px}.topbar{align-items:flex-start;flex-direction:column;gap:12px;padding-top:14px;padding-bottom:14px}.query-band{padding:20px}.query-band h1{font-size:24px}.summary,.side,.business-grid,.checklist-grid,.portal-row{grid-template-columns:1fr}.portal-copy{min-height:38px}.node{grid-template-columns:1fr;gap:6px}}
+  </style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="brand">
+    <div class="logo">SH-VISION</div>
+    <div>
+      <div class="title">SH-VISION ILTA 国际物流追踪助手</div>
+      <div class="sub">International Logistics Trace Assistant</div>
+    </div>
+  </div>
+  <span id="versionBadge" class="badge-soft">免费入口版</span>
+</nav>
+<main class="shell">
+  <section class="query-band">
+    <h1>一键查询国际物流状态</h1>
+    <p class="lead">面向外贸与供应链新手的极简物流追踪工作台</p>
+    <form id="queryForm" class="query-form">
+      <div class="input-group input-group-lg">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input id="queryInput" class="form-control" placeholder="输入箱号、提单号或船名航次" autocomplete="off">
+        <button class="btn btn-primary" type="submit">查询</button>
+      </div>
+      <div class="examples">示例：箱号 MSKU1234567；提单号 MOLU1234567；船名 MAERSK EMDEN</div>
+      <div class="example-actions mt-2">
+        <button class="example-chip" type="button" data-example="MSKU1234567">箱号示例</button>
+        <button class="example-chip" type="button" data-example="MOLU1234567">提单示例</button>
+        <button class="example-chip" type="button" data-example="MAERSK EMDEN">船名示例</button>
+        <button class="example-chip" type="button" data-example="箱号：MSKU 1234567，预计下周到港">粘贴文本示例</button>
+        <button class="example-chip" type="button" data-example="箱号：ＭＳＫＵ １２３４５６７">全角编号示例</button>
+        <button class="example-chip" type="button" data-example="MMSI 563123456">船舶编号示例</button>
+      </div>
+      <div id="inputPreview" class="input-preview"></div>
+    </form>
+  </section>
+  <section class="grid">
+    <div class="main">
+      <ul class="nav nav-tabs">
+        <li class="nav-item"><button class="nav-link active" type="button" data-tab="container">集装箱跟踪</button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-tab="vessel">船舶实时定位</button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-tab="bill">提单/货物状态</button></li>
+      </ul>
+      <div id="result" class="panel"><div class="empty">输入箱号、提单号或船名航次后，系统自动识别并生成真实免费查询入口、复核清单和业务指引。</div></div>
+    </div>
+    <aside class="side">
+      <section><div class="section-title">地图定位</div><div id="map"></div></section>
+      <section><div class="section-title">物流术语小词典</div><div id="terms" class="chips"></div></section>
+      <section><div class="section-title">状态解释</div><div id="statusTips" class="channels"></div></section>
+      <section><div class="section-title">新手操作教程</div><ol class="guide"><li>找到箱号、提单号或船名航次。</li><li>输入系统并点击查询。</li><li>先看当前状态，再看时间线。</li><li>用推荐官方渠道复核。</li></ol></section>
+      <section><div class="section-title">免费公开查询渠道</div><div id="channels" class="channels"></div></section>
+      <section><div class="section-title">船公司前缀速查</div><div id="prefixRows" class="prefix-list"></div></section>
+      <section><div class="section-title">常见问题</div><div class="faq"><strong>查不到怎么办？</strong><span>先核对编号，再换箱号、提单号或订舱号查询。</span></div><div class="faq"><strong>状态不一致怎么办？</strong><span>以船公司官方平台、货代通知和目的港代理反馈为准。</span></div></section>
+      <section><div class="section-title">异常排查清单</div><div id="troubleshooting" class="channels"></div></section>
+      <section><div class="section-head"><div class="section-title">查询历史</div><div><button id="exportHistory" class="link-btn" type="button">导出</button><button id="clearHistory" class="link-btn" type="button">清空</button></div></div><div id="history" class="history"></div></section>
+    </aside>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const carriers=[
+  {name:"马士基",keys:["MSKU","MSCU","MAEU","MRKU","MRSU","SEAU","SESU","MCPU","MAERSK","SEALAND"],url:"https://www.maersk.com/tracking/"},
+  {name:"地中海航运",keys:["MSMU","MEDU","MSDU","CAIU","GLDU","MSCU","MSC","MEDITERRANEAN"],url:"https://www.msc.com/en/track-a-shipment"},
+  {name:"中远海运",keys:["COSU","CSNU","CBHU","CCLU","COCU","COSC","COSCO","CSCL"],url:"https://elines.coscoshipping.com/ebusiness/cargoTracking"},
+  {name:"达飞轮船",keys:["CMAU","CGMU","APLU","ANLU","CNCU","CMDU","CMA CGM","CMA"],url:"https://www.cma-cgm.com/eBusiness/Tracking"},
+  {name:"海洋网联船务",keys:["ONEU","ONEY","MOLU","NYKU","KKFU","KMTU","ONE","OCEAN NETWORK"],url:"https://ecomm.one-line.com/ecom/CUP_HOM_3301.do"},
+  {name:"赫伯罗特",keys:["HLBU","HLCU","HLXU","UACU","HAPAG"],url:"https://www.hapag-lloyd.com/en/online-business/track/track.html"},
+  {name:"长荣海运",keys:["EISU","EITU","EMCU","EGHU","EGLV","EVERGREEN"],url:"https://ct.shipmentlink.com/servlet/TDB1_CargoTracking.do"},
+  {name:"现代商船",keys:["HMMU","HMDU","HDMU","HMM","HYUNDAI"],url:"https://www.hmm21.com/e-service/general/trackTrace/TrackTrace.do"},
+  {name:"阳明海运",keys:["YMLU","YMMU","YMPU","YMTU","YANG MING"],url:"https://www.yangming.com/e-service/track_trace/track_trace.aspx"},
+  {name:"东方海外",keys:["OOLU","OOCU","OCLU","OOCL"],url:"https://www.oocl.com/eng/ourservices/eservices/trackandtrace/Pages/default.aspx"},
+  {name:"以星航运",keys:["ZIMU","ZCSU","ZIMX","ZIM"],url:"https://www.zim.com/tools/track-a-shipment"},
+  {name:"太平船务",keys:["PILU","PCIU","PCIY","PIL"],url:"https://www.pilship.com/"},
+  {name:"万海航运",keys:["WHLU","WHSU","WANU","WHLC","WAN HAI","WANHAI"],url:"https://www.wanhai.com/views/cargoTrack/CargoTrackList.xhtml"}
+];
+const appVersion="v0.3.4";
+const vesselChannels=[
+  {name:"船讯网船舶定位",url:"https://www.shipxy.com/"},
+  {name:"船舶定位公开查询",url:"https://www.vesselfinder.com/"},
+  {name:"海事动态公开查询",url:"https://www.marinetraffic.com/"}
+];
+const generalChannels=[
+  {name:"综合箱货跟踪",url:"https://www.vesselfinder.com/container-tracking"},
+  {name:"综合物流跟踪",url:"https://www.searates.com/container/tracking/"}
+];
+const prefixRows=carriers.flatMap(carrier=>carrier.keys.filter(key=>/^[A-Z]{4}$/.test(key)).map(key=>({prefix:key,carrier:carrier.name,url:carrier.url}))).sort((a,b)=>a.prefix.localeCompare(b.prefix,"en"));
+const letterValues={A:10,B:12,C:13,D:14,E:15,F:16,G:17,H:18,I:19,J:20,K:21,L:23,M:24,N:25,O:26,P:27,Q:28,R:29,S:30,T:31,U:32,V:34,W:35,X:36,Y:37,Z:38};
+const terms=["ETA 预计到港","ETD 预计开船","提单号","箱号","订舱号","起运港","中转港","目的港","截关","截港","舱单","放单","提柜","还箱"];
+const statusTips=[["已订舱","船公司已接受订舱，继续关注截关、截港和装船。"],["已装船","货物已装上船舶，可跟踪开船和中转节点。"],["在途","货物正在运输途中，重点关注预计到港变化。"],["中转","货物或船舶在中转港换船或停靠，需关注是否延误。"],["到港","船舶或货物到达目的港，下一步关注卸船、清关和提货。"],["清关","进入海关手续环节，单证异常会影响提货。"],["提货","收货人或代理安排提柜、送货和还箱。"]];
+const troubleshooting=[["查不到编号","先检查是否多输空格、横杠或把字母 O 写成数字 0；再换箱号、提单号或订舱号。"],["状态停滞","同一节点超过 48 小时无变化时，用船公司官方入口复核，并联系货代确认。"],["预计到港过期","优先确认是否发生中转、甩柜、改船或港口拥堵。"],["船名重复","使用国际海事组织编号或水上移动通信业务标识码查询，避免同名船误判。"],["清关异常","核对发票、箱单、提单、舱单和目的港代理反馈。"]];
+const samples={
+  container:{title:"集装箱跟踪结果",summary:{"箱号":"MSKU1234567","船公司":"马士基","当前状态":"在途","起运港":"上海洋山港","中转港":"新加坡港","目的港":"鹿特丹港","预计到港":"2026-06-08 16:30"},timeline:[["订舱","2026-05-10 09:20","上海","已完成"],["装船","2026-05-13 18:10","上海洋山港","已完成"],["起航","2026-05-14 03:40","上海洋山港","已完成"],["中转","2026-05-20 08:00","新加坡港","预计"],["到港","2026-06-08 16:30","鹿特丹港","预计"],["提货","待更新","鹿特丹","待更新"]],route:[[31.1,121.9],[22.4,121.2],[1.26,103.82],[51.95,4.14]],marker:[22.4,121.2]},
+  bill:{title:"提单/货物状态结果",summary:{"提单号":"MOLU1234567","承运人":"海洋网联船务","当前状态":"已装船","报关状态":"清关资料已提交","起运港":"宁波舟山港","目的港":"汉堡港","预计到港":"2026-06-11 09:00"},timeline:[["订舱","2026-05-09 10:00","宁波","已完成"],["报关","2026-05-12 15:40","宁波口岸","已完成"],["装船","2026-05-13 22:15","宁波舟山港","已完成"],["中转","2026-05-24 11:20","釜山港","预计"],["到港","2026-06-11 09:00","汉堡港","预计"]],route:[[29.9,122.1],[35.1,129.0],[53.54,9.96]],marker:[29.9,122.1]},
+  vessel:{title:"船舶实时定位结果",summary:{"船名":"MAERSK EMDEN","MMSI":"563123456","航次":"426W","当前位置":"北太平洋航线","经纬度":"22.40, 121.20","航速":"18.6 节","始发港":"上海洋山港","目的港":"鹿特丹港","预计到港":"2026-06-08 16:30"},timeline:[["离港","2026-05-14 03:40","上海洋山港","已完成"],["航行","2026-05-16 13:30","北太平洋航线","进行中"],["预计靠港","2026-06-08 16:30","鹿特丹港","预计"]],route:[[31.1,121.9],[22.4,121.2],[1.26,103.82],[51.95,4.14]],marker:[22.4,121.2]}
+};
+const map=window.L?L.map("map").setView([31.1,121.9],4):null;if(map){L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap"}).addTo(map)}else{document.querySelector("#map").innerHTML='<div class="empty" style="padding:16px">地图组件加载失败，不影响物流状态查询。</div>'}let layers=[];
+document.querySelector("#versionBadge").textContent=`免费入口版 ${appVersion}`;
+document.querySelector("#terms").innerHTML=terms.map(t=>`<span class="chip">${t}</span>`).join("");
+document.querySelector("#statusTips").innerHTML=statusTips.map(([name,text])=>`<div class="channel"><span><strong>${name}</strong><br><small>${text}</small></span></div>`).join("");
+document.querySelector("#troubleshooting").innerHTML=troubleshooting.map(([name,text])=>`<div class="channel"><span><strong>${name}</strong><br><small>${text}</small></span></div>`).join("");
+document.querySelector("#channels").innerHTML=[...carriers.slice(0,8),...vesselChannels.slice(0,1),...generalChannels.slice(0,1)].map(c=>`<a class="channel" href="${c.url}" target="_blank" rel="noopener"><span>${c.name}</span><i class="bi bi-box-arrow-up-right"></i></a>`).join("");
+document.querySelector("#prefixRows").innerHTML=prefixRows.slice(0,14).map(row=>`<a class="prefix-card" href="${row.url}" target="_blank" rel="noopener"><span class="prefix-code">${row.prefix}</span><span><strong>${row.carrier}</strong><span class="prefix-meta">常见箱号/提单前缀</span></span></a>`).join("");
+document.querySelector("#queryForm").addEventListener("submit",e=>{e.preventDefault();run(document.querySelector("#queryInput").value.trim()||"MSKU1234567")});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>run(b.dataset.tab==="vessel"?"MAERSK EMDEN":b.dataset.tab==="bill"?"MOLU1234567":"MSKU1234567")));
+document.querySelectorAll("[data-example]").forEach(b=>b.addEventListener("click",()=>{document.querySelector("#queryInput").value=b.dataset.example;run(b.dataset.example)}));
+document.querySelector("#queryInput").addEventListener("input",updatePreview);
+document.querySelector("#history").addEventListener("click",e=>{const item=e.target.closest("[data-query]");if(!item)return;document.querySelector("#queryInput").value=item.dataset.query;run(item.dataset.query)});
+document.querySelector("#exportHistory").addEventListener("click",exportHistory);
+document.querySelector("#clearHistory").addEventListener("click",()=>{localStorage.removeItem("iltaHistory");renderHistory()});
+renderHistory();
+function normalizeRaw(q){return String(q||"").normalize("NFKC").trim()}
+function extractQuery(q){const raw=normalizeRaw(q);const up=raw.toUpperCase();const compact=up.replace(/[\s-]+/g,"");const vesselId=up.match(/(?:IMO|MMSI|国际海事组织编号|水上移动通信业务标识码)[:：#\s-]*(\d{7,9})/);if(vesselId)return vesselId[1];const box=up.match(/[A-Z]{4}[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d/);if(box)return box[0].replace(/[\s-]+/g,"");const bill=compact.match(/[A-Z]{3,6}\d{6,14}/);if(bill)return bill[0];const vessel=up.match(/(?:船名|VESSEL|VESSEL NAME|船舶)[:：\s]+([A-Z0-9][A-Z0-9 .-]{2,40})/);return vessel?vessel[1].replace(/[ .-]+$/,""):raw}
+function typeOf(q){const c=normalizeRaw(q).toUpperCase().replace(/[\s-]+/g,"");if(/^\d{7}$|^\d{9}$/.test(c))return"vessel";if(/^[A-Z]{4}\d{7}$/.test(c)&&!["MOLU","ONEY","COSC"].includes(c.slice(0,4)))return"container";if(q.includes(" ")||/[A-Z]/i.test(q)&&!/^\w{3,6}\d{6,14}$/i.test(c))return"vessel";return"bill"}
+function carrierOf(q){const up=normalizeRaw(q).toUpperCase();return carriers.find(c=>c.keys.some(k=>up.includes(k)))||{name:"暂未识别",url:"https://www.vesselfinder.com/container-tracking"}}
+function updatePreview(){const raw=document.querySelector("#queryInput").value;const box=document.querySelector("#inputPreview");if(!raw.trim()){box.style.display="none";box.innerHTML="";return}const q=extractQuery(raw);const type=typeOf(q);const carrier=carrierOf(q);const quality=qualityOf(type,q);const qualityText=type==="container"?` · ${quality.ok?"校验位通过":"建议核对箱号"}`:"";box.style.display="block";box.innerHTML=`<strong>识别预览：</strong>${typeLabel(type)} · ${esc(q.toUpperCase())} · ${esc(carrier.name)}${qualityText}<br><span>${esc(quality.message)} 点击查询后会生成真实免费入口，并可一键复制查询号。</span>`}
+function run(raw){const q=extractQuery(raw);const type=typeOf(q);const data=JSON.parse(JSON.stringify(samples[type]));const c=carrierOf(q);applyFreePortal(data,type,c,q);document.querySelectorAll(".nav-link").forEach(n=>n.classList.toggle("active",n.dataset.tab===type));render(data,type,c,q,raw);saveHistory(q,type)}
+function applyFreePortal(data,type,carrier,q){const key={container:"箱号",bill:"提单号",vessel:/^\d{7}$|^\d{9}$/.test(q)?"船舶编号":"船名"}[type];data.title=type==="container"?"集装箱免费查询入口":type==="bill"?"提单/货物免费查询入口":"船舶免费定位入口";data.summary={[key]:q.toUpperCase(),[type==="container"?"船公司":type==="bill"?"承运人":"承运人/船公司"]:carrier.name,"当前状态":"待到官方入口查询","预计到港":"待官方入口确认","查询方式":"免费公开入口"};data.timeline=[["识别编号","当前","ILTA","已完成"],["打开入口","当前","官方/公开平台","待操作"],["核验节点","查询后","承运人/公开平台","待确认"],["记录结果","查询后","业务跟进表","待完成"]];data.route=[];data.marker=null}
+function render(data,type,carrier,q,raw){const summary=Object.entries(data.summary).map(([k,v])=>`<div class="summary-item"><div class="label">${esc(k)}</div><div class="value">${esc(v)}</div></div>`).join("");const timeline=data.timeline.map(n=>`<div class="node"><div class="step">${n[0]}</div><div class="card-node"><div class="time">${n[1]}</div><div class="meta">${n[2]}</div><span class="status">${n[3]}</span></div></div>`).join("");const quality=qualityOf(type,q);const channels=channelsOf(type,carrier);const realLinks=realLinksOf(type,carrier,q);const checklist=checklistOf(type,carrier);const insight=insightOf(type,data);const progress=progressOf(type,data);const summaryText=copyText(q,type,data,carrier);const extracted=raw&&raw.toUpperCase().trim()!==q.toUpperCase();document.querySelector("#result").innerHTML=`<div class="head"><div><h2>${data.title}</h2><p>已自动识别为${type==="container"?"集装箱":type==="bill"?"提单":"船舶"}查询</p></div><button class="copy-btn" type="button" data-copy="${esc(summaryText)}"><i class="bi bi-clipboard"></i> 复制摘要</button></div><div class="notice">${extracted?`已从粘贴文本中提取：${esc(q.toUpperCase())}。`:""}免费入口版不抓取私有平台、不伪造实时节点；请点击下方真实免费入口，在官方或公开页面完成查询。</div><div class="summary">${summary}</div><div class="business"><div class="section-title">真实免费查询入口</div><div class="portal-list">${realLinks.map(link=>`<div class="portal-row"><a class="platform" href="${link.url}" target="_blank" rel="noopener"><span><strong>${esc(link.name)}</strong><small>${esc(link.hint)}</small></span><i class="bi bi-box-arrow-up-right"></i></a><button class="portal-copy" type="button" data-copy-query="${esc(q.toUpperCase())}" title="复制查询号"><i class="bi bi-copy"></i></button></div>`).join("")}</div></div><div class="status-board">${insight.map(x=>`<div class="status-card"><strong>${esc(x.title)}</strong><span>${esc(x.text)}</span></div>`).join("")}</div><div class="progress-rail">${progress.map(x=>`<div class="progress-step ${x.done?"done":""}"><span></span><strong>${esc(x.name)}</strong></div>`).join("")}</div><div class="quality ${quality.ok?"ok":""}"><strong>${esc(quality.title)}</strong><div>${esc(quality.message)}</div>${quality.detail?`<ul class="list"><li>${esc(quality.detail)}</li></ul>`:""}</div><div class="checklist-panel"><div class="section-title">查询后复核清单</div><div class="checklist-grid">${checklist.map(item=>`<div class="checklist-item"><span class="checklist-icon"><i class="bi bi-check2"></i></span><span><strong>${esc(item.title)}</strong><span>${esc(item.text)}</span></span></div>`).join("")}</div></div><div class="business"><div class="section-title">业务辅助</div><div class="business-grid"><div><div class="mini">推荐核验渠道</div><div class="platforms">${channels.map(channel=>`<a class="platform" href="${channel.url}" target="_blank" rel="noopener"><span><strong>${esc(channel.name)}</strong><small>${esc(channel.hint)}</small></span><i class="bi bi-box-arrow-up-right"></i></a>`).join("")}</div></div><div><div class="mini">下一步操作</div><ul class="list">${nextSteps(type).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div></div></div><div class="section-title">物流时间线</div><div class="timeline">${timeline}</div>`;document.querySelector("[data-copy]").addEventListener("click",copySummary);document.querySelectorAll("[data-copy-query]").forEach(b=>b.addEventListener("click",copyQuery));draw(data)}
+function qualityOf(type,q){const c=q.toUpperCase().replace(/[\s-]+/g,"");if(type!=="container")return{title:"输入检查",ok:false,message:type==="bill"?"提单号格式由承运人制定，建议用官方平台和货代单据复核。":"船名可能重名，使用国际海事组织编号或水上移动通信业务标识码更准确。"};if(!/^[A-Z]{4}\d{7}$/.test(c))return{title:"箱号格式检查",ok:false,message:"箱号格式不完整，标准格式通常为四位字母加七位数字。"};const expected=containerDigit(c);const actual=Number(c.slice(-1));return expected===actual?{title:"箱号格式检查",ok:true,message:"箱号格式和校验位均通过。",detail:`箱主代码 ${c.slice(0,3)}，设备类别 ${c[3]}。`}:{title:"箱号格式检查",ok:false,message:`箱号格式正确，但校验位不匹配，建议核对最后一位数字是否应为 ${expected}。`,detail:`箱主代码 ${c.slice(0,3)}，设备类别 ${c[3]}。`}}
+function containerDigit(c){let total=0;c.slice(0,10).split("").forEach((ch,i)=>{total+=(letterValues[ch]??Number(ch))*2**i});const d=total%11;return d===10?0:d}
+function channelsOf(type,carrier){if(type==="vessel")return vesselChannels.map(c=>({name:c.name,url:c.url,hint:"适合查询船名、呼号、国际海事组织编号或水上移动通信业务标识码。"}));const first=carrier.name==="暂未识别"?{name:"综合箱货跟踪",url:"https://www.vesselfinder.com/container-tracking",hint:"无法判断船公司时，先用综合平台按箱号或提单号核验。"}:{name:`${carrier.name}官方货物跟踪`,url:carrier.url,hint:"优先使用官方渠道复核最新节点。"};return [first,...generalChannels.map(c=>({name:c.name,url:c.url,hint:"适合跨船公司初步核验和补充查询。"}))]}
+function realLinksOf(type,carrier,q){const enc=encodeURIComponent(q);if(type==="vessel")return[{name:"VesselFinder 船舶公开搜索",url:`https://www.vesselfinder.com/vessels?name=${enc}`,hint:"可按船名、国际海事组织编号或水上移动通信业务标识码搜索公开船舶位置。"},{name:"MarineTraffic 船舶公开搜索",url:`https://www.marinetraffic.com/en/ais/index/search/all?keyword=${enc}`,hint:"可按船名或唯一编号搜索船舶动态，免费可见范围以平台页面为准。"},{name:"船讯网中文船舶定位",url:"https://www.shipxy.com/",hint:`打开后粘贴 ${q.toUpperCase()} 查询，适合中文界面核验船舶位置。`}];const first=carrier.name==="暂未识别"?[]:[{name:`${carrier.name}官方货物跟踪`,url:carrier.url,hint:`打开后粘贴 ${q.toUpperCase()} 查询，结果以承运人官方页面为准。`}];return[...first,{name:"VesselFinder 集装箱公开查询",url:"https://www.vesselfinder.com/container-tracking",hint:`打开后粘贴 ${q.toUpperCase()} 查询，适合无法确认承运人时先核验。`},{name:"SeaRates 综合物流公开查询",url:`https://www.searates.com/container/tracking/?number=${enc}`,hint:"综合平台可做辅助核验，最终节点仍以承运人或货代反馈为准。"}]}
+function nextSteps(type){if(type==="container")return["先确认箱号是否完整。","重点看当前状态、预计到港和是否有中转港变化。","如预计到港临近仍无更新，联系货代或船公司客服确认。"];if(type==="bill")return["先用船公司官方平台核验提单号。","若只有订舱信息，继续向货代索要对应箱号。","报关或清关异常时，优先核对报关资料和目的港代理反馈。"];return["先确认船名、航次、国际海事组织编号或水上移动通信业务标识码。","定位结果只代表船舶位置，货物是否在船上仍需用箱号或提单号复核。","如果船名重复，优先使用唯一编号查询。"]}
+function checklistOf(type,carrier){if(type==="container")return[{title:"核对箱号",text:"确认四位字母和七位数字无空格、无横杠、无 O/0 混淆。"},{title:"复核船司",text:`用${carrier.name}官方入口再次核验最新节点和预计到港。`},{title:"关注异常",text:"中转港或预计到港变化、状态停滞超过 48 小时，需联系货代。"},{title:"记录结果",text:"把当前状态、预计到港、查询时间复制到业务跟进表。"}];if(type==="bill")return[{title:"核对提单",text:"确认提单号来自提单草稿、订舱确认书或放单邮件。"},{title:"补充箱号",text:"若只显示订舱信息，向货代索要对应箱号继续追踪。"},{title:"检查单证",text:"关注报关、舱单、放单、清关节点是否齐全。"},{title:"同步收货方",text:"目的港临近到港时同步代理或收货人准备清关提货。"}];return[{title:"核对船舶",text:"优先使用国际海事组织编号或水上移动通信业务标识码，避免同名船误判。"},{title:"复核货物",text:"船舶位置不等于货物位置，仍需用箱号或提单号确认。"},{title:"关注航速",text:"航速、航线或预计到港异常时，复核是否改船、绕航或港口拥堵。"},{title:"保存证据",text:"记录船名、航次、当前位置、预计到港和查询时间。"}]}
+function progressOf(type,data){if(data?.summary?.["查询方式"]==="免费公开入口")return["识别编号","打开入口","核验节点","记录结果"].map((name,i)=>({name,done:i===0}));const steps=type==="vessel"?["离港","航行","中转","到港"]:type==="bill"?["订舱","报关","装船","中转","到港"]:["订舱","装船","起航","中转","到港","提货"];const done=type==="vessel"?1:type==="bill"?2:2;return steps.map((name,i)=>({name,done:i<=done}))}
+function insightOf(type,data){if(data.summary["查询方式"]==="免费公开入口")return[{title:"当前阶段",text:"系统已识别查询对象，并生成合规官方/公开查询入口。"},{title:"关键动作",text:"打开真实免费查询入口，粘贴编号后在原平台核验最新节点。"},{title:"合规提示",text:"免费模式不抓取私有平台、不伪造实时节点，最终结果以官方页面为准。"}];const eta=data.summary["预计到港"]||"待更新";if(type==="container")return[{title:"当前阶段",text:"货物已进入海运在途阶段，下一关键节点是中转港或目的港到港。"},{title:"关键时间",text:`请重点关注预计到港：${eta}。`},{title:"风险提示",text:"如中转港变更或预计到港长期不更新，应联系货代复核船期。"}];if(type==="bill")return[{title:"当前阶段",text:"提单维度已能看到装船和报关节点，可继续追踪箱号明细。"},{title:"关键时间",text:`目的港预计到港：${eta}。`},{title:"风险提示",text:"若报关、舱单、放单节点缺失，建议向货代确认单证状态。"}];return[{title:"当前阶段",text:"船舶定位用于判断船在哪里，不等于货物一定在船上。"},{title:"关键时间",text:`船舶预计到港：${eta}。`},{title:"风险提示",text:"船名可能重名，正式核验应优先使用唯一编号。"}]}
+function copyText(q,type,data,carrier){const s=data.summary;const link=realLinksOf(type,carrier,q)[0]||{};return[`ILTA 查询摘要`,`查询对象：${q.toUpperCase()}`,`查询类型：${typeLabel(type)}`,`承运人/船公司：${carrier.name}`,`当前状态：${s["当前状态"]||s["当前位置"]||"待更新"}`,`起运港/始发港：${s["起运港"]||s["始发港"]||"待更新"}`,`目的港：${s["目的港"]||"待更新"}`,`预计到港：${s["预计到港"]||"待更新"}`,`免费入口：${link.name||"待更新"} ${link.url||""}`,`建议：打开免费入口后粘贴查询对象，按官方/公开平台结果记录最新节点。`].join("\\n")}
+function copySummary(e){const text=e.currentTarget.dataset.copy;navigator.clipboard?.writeText(text).then(()=>{e.currentTarget.innerHTML='<i class="bi bi-check2"></i> 已复制';setTimeout(()=>e.currentTarget.innerHTML='<i class="bi bi-clipboard"></i> 复制摘要',1600)}).catch(()=>alert(text))}
+function copyQuery(e){const text=e.currentTarget.dataset.copyQuery;navigator.clipboard?.writeText(text).then(()=>{e.currentTarget.innerHTML='<i class="bi bi-check2"></i>';setTimeout(()=>e.currentTarget.innerHTML='<i class="bi bi-copy"></i>',1400)}).catch(()=>alert(`查询号：${text}`))}
+function saveHistory(query,type){const row={query:query.toUpperCase(),type,time:new Date().toLocaleString("zh-CN",{hour12:false})};const old=JSON.parse(localStorage.getItem("iltaHistory")||"[]").filter(x=>x.query!==row.query);localStorage.setItem("iltaHistory",JSON.stringify([row,...old].slice(0,10)));renderHistory()}
+function renderHistory(){const rows=JSON.parse(localStorage.getItem("iltaHistory")||"[]");document.querySelector("#history").innerHTML=rows.length?rows.map(r=>`<button type="button" data-query="${esc(r.query)}"><strong>${esc(r.query)}</strong><span>${typeLabel(r.type)} · ${esc(r.time)}</span></button>`).join(""):`<div class="empty" style="padding:16px">暂无查询记录</div>`}
+function typeLabel(type){return type==="container"?"集装箱":type==="bill"?"提单":"船舶"}
+function exportHistory(){const rows=JSON.parse(localStorage.getItem("iltaHistory")||"[]");if(!rows.length){alert("暂无查询历史");return}const csv=["查询对象,查询类型,查询时间",...rows.map(r=>[r.query,typeLabel(r.type),r.time].map(x=>`\"${String(x).replaceAll('\"','\"\"')}\"`).join(","))].join("\\n");const blob=new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ilta-query-history.csv";a.click();URL.revokeObjectURL(a.href)}
+function draw(data){if(!map)return;layers.forEach(l=>map.removeLayer(l));layers=[];if(!data.marker||!Array.isArray(data.route)||data.route.length<2){map.setView([31.1,121.9],3);setTimeout(()=>map.invalidateSize(),80);return}const m=data.marker;const marker=L.marker(m).addTo(map).bindPopup("当前位置");const route=L.polyline(data.route,{color:"#1769aa",weight:3,opacity:.85}).addTo(map);layers=[marker,route];map.fitBounds(route.getBounds(),{padding:[30,30]});setTimeout(()=>map.invalidateSize(),80)}
+function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+</script>
+</body>
+</html>
