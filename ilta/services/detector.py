@@ -66,6 +66,15 @@ def extract_query_candidate(raw_text: str) -> tuple[str, str]:
     if vessel_id:
         return vessel_id.group(1), "已从粘贴文本中提取船舶唯一编号"
 
+    labeled_container = re.search(
+        r"(?:CONTAINER\s*/?\s*SEAL\s*NO\.?|CONTAINER\s+NO\.?|CNTR\s*(?:NO\.?|NUMBER)?|箱号)"
+        r"[\s:：.#-]*([A-Z]{4}[\s-]*\d(?:[\s-]*\d){6})",
+        upper,
+    )
+    if labeled_container:
+        value = re.sub(r"[\s-]+", "", labeled_container.group(1))
+        return value, "已从粘贴文本中提取箱号"
+
     labeled_bill = re.search(
         r"(?:BILL\s+OF\s+LADING\s+NO\.?|B/L\s*(?:NO\.?|NUMBER)?|BL\s*(?:NO\.?|NUMBER)?|提单号)"
         r"[\s:：.#-]*([A-Z]{2,8}[\s-]*\d(?:[\s-]*\d){3,14})",

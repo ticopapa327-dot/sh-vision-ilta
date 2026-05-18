@@ -57,9 +57,9 @@ class BusinessRulesTest(unittest.TestCase):
             "Ocean Vessel Voy. No. XIN BEI LUN 285S "
             "Container / Seal No. FBIU5656999 / CW145593"
         )
-        real_bill = detect_query_type(bill_text)
-        self.assertEqual(real_bill.normalized, "COAU7269097310")
-        self.assertEqual(real_bill.query_type, "bill")
+        real_container = detect_query_type(bill_text)
+        self.assertEqual(real_container.normalized, "FBIU5656999")
+        self.assertEqual(real_container.query_type, "container")
 
     def test_carrier_identification(self):
         self.assertEqual(identify_carrier("container", "MSKU1234567")["name"], "马士基")
@@ -68,6 +68,7 @@ class BusinessRulesTest(unittest.TestCase):
         self.assertEqual(identify_carrier("container", "HMMU1234567")["name"], "现代商船")
         self.assertEqual(identify_carrier("container", "YMLU1234567")["name"], "阳明海运")
         self.assertEqual(identify_carrier("container", "PILU1234567")["name"], "太平船务")
+        self.assertEqual(identify_carrier("container", "FBIU5656999")["name"], CARRIER_PROFILES["wanhai"]["name"])
         self.assertEqual(identify_carrier("bill", "COAU7269097310")["name"], CARRIER_PROFILES["cosco"]["name"])
 
     def test_container_check_digit(self):
@@ -96,6 +97,7 @@ class BusinessRulesTest(unittest.TestCase):
 
     def test_detector_prefix_sets_are_derived_from_carriers(self):
         self.assertIn("HMMU", get_known_container_prefixes())
+        self.assertIn("FBIU", get_known_container_prefixes())
         self.assertIn("YMMU", get_known_bill_prefixes())
         self.assertIn("COAU", get_known_bill_prefixes())
         self.assertEqual(detect_query_type("YMLU1234567").query_type, "container")
@@ -122,6 +124,12 @@ class ApiBusinessTest(unittest.TestCase):
             self.assertIn("免费入口：", data["copy_summary"])
             self.assertFalse(data["progress"][-1]["done"])
             self.assertGreaterEqual(len(data["checklist"]), 4)
+
+            real = client.post("/api/query", json={"query": "FBIU5656999"}).get_json()["data"]
+            self.assertEqual(real["query"]["type"], "container")
+            self.assertEqual(real["summary"]["箱号"], "FBIU5656999")
+            self.assertEqual(real["summary"]["当前状态"], "在船 / 运输中")
+            self.assertEqual(real["business"]["carrier"]["name"], "万海航运")
 
             channels = client.get("/api/channels")
             self.assertEqual(channels.status_code, 200)

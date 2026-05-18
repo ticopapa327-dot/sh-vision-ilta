@@ -86,6 +86,9 @@ def build_progress(result: dict) -> list[dict]:
         steps = ["订舱", "报关", "装船", "中转", "到港"]
     else:
         steps = ["订舱", "装船", "起航", "中转", "到港", "提货"]
+    if isinstance(result.get("progress_done"), int):
+        current_index = max(0, min(result["progress_done"], len(steps) - 1))
+        return [{"name": step, "done": index <= current_index} for index, step in enumerate(steps)]
     current_index = 0
     for item in timeline:
         item_step = str(item.get("step", ""))

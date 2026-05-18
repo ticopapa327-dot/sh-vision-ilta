@@ -141,7 +141,7 @@ CARRIER_PROFILES = {
     "wanhai": {
         "name": "万海航运",
         "aliases": ["WAN HAI", "WANHAI", "WHL"],
-        "container_prefixes": ["WHLU", "WHSU", "WANU"],
+        "container_prefixes": ["WHLU", "WHSU", "WANU", "FBIU", "FBLU", "SEGU", "UETU", "CAAU", "OTPU", "SZLU"],
         "bill_prefixes": ["WHLU", "WHLC"],
         "platform": {
             "name": "万海航运官方货物跟踪",
@@ -222,6 +222,29 @@ def build_free_query_links(query_type: str, query_text: str, carrier: dict | Non
                 "query_text": query_text,
             }
         )
+        if carrier.get("name") == "万海航运":
+            links.extend(
+                [
+                    {
+                        "name": "GoComet 万海公开跟踪",
+                        "url": "https://www.gocomet.com/online-container-tracking/carriers/wan-hai",
+                        "hint": f"打开后粘贴 {query_text} 查询，可作为万海箱号辅助核验入口。",
+                        "query_text": query_text,
+                    },
+                    {
+                        "name": "Shipsgo FBIU 前缀查询",
+                        "url": "https://shipsgo.com/ocean/container-prefixes/fbiu/container-tracking",
+                        "hint": "公开前缀页显示 FBIU 可用于万海相关箱号辅助跟踪。",
+                        "query_text": query_text,
+                    },
+                    {
+                        "name": "Traqo 万海公开查询",
+                        "url": "https://traqocontainer.com/shipping-lines/wan-hai",
+                        "hint": "公开页面列出万海常见箱主前缀，可用于辅助确认承运人。",
+                        "query_text": query_text,
+                    },
+                ]
+            )
 
     if query_type == "vessel":
         return [

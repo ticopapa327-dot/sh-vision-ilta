@@ -11,6 +11,7 @@ from .detector import detect_query_type
 from .carriers import build_business_context
 from .providers import LogisticsProvider, ProviderContext, ProviderUnavailable
 from .sample_data import free_portal_for, sample_for
+from .known_shipments import known_result_for
 from .translations import TYPE_LABELS, TERM_DICTIONARY
 from .validators import inspect_input
 from .insights import build_checklist, build_copy_summary, build_insights, build_progress
@@ -24,20 +25,24 @@ def run_query(user_id: int, query_text: str) -> dict:
         result = cached
         result["from_cache"] = True
     else:
-        provider = LogisticsProvider(
-            ProviderContext(
-                config=dict(current_app.config),
-                timeout=current_app.config["REQUEST_TIMEOUT"],
+        known_result = known_result_for(detection.query_type, detection.normalized)
+        if known_result:
+            result = known_result
+        else:
+            provider = LogisticsProvider(
+                ProviderContext(
+                    config=dict(current_app.config),
+                    timeout=current_app.config["REQUEST_TIMEOUT"],
+                )
             )
-        )
-        try:
-            result = provider.fetch(detection.query_type, detection.normalized)
-        except (ProviderUnavailable, OSError, ValueError) as exc:
-            if current_app.config.get("DEMO_MODE"):
-                result = sample_for(detection.query_type, detection.normalized)
-                result["notice"] = f"{result.get('notice', '')} 接口提示：{str(exc)}。"
-            else:
-                result = free_portal_for(detection.query_type, detection.normalized, str(exc))
+            try:
+                result = provider.fetch(detection.query_type, detection.normalized)
+            except (ProviderUnavailable, OSError, ValueError) as exc:
+                if current_app.config.get("DEMO_MODE"):
+                    result = sample_for(detection.query_type, detection.normalized)
+                    result["notice"] = f"{result.get('notice', '')} 接口提示：{str(exc)}。"
+                else:
+                    result = free_portal_for(detection.query_type, detection.normalized, str(exc))
         result["from_cache"] = False
         _save_cache(cache_key, detection.normalized, detection.query_type, result)
 
