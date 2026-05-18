@@ -75,6 +75,13 @@ def extract_query_candidate(raw_text: str) -> tuple[str, str]:
         value = re.sub(r"[\s-]+", "", labeled_bill.group(1))
         return value, "已从粘贴文本中提取提单号"
 
+    for prefix in BILL_FIRST_PREFIXES:
+        bill_first = re.search(rf"{prefix}(?:[\s-]*\d){{6,14}}", upper)
+        if bill_first:
+            value = re.sub(r"[\s-]+", "", bill_first.group(0))
+            note = "已从粘贴文本中提取提单号" if value != compact_text else ""
+            return value, note
+
     container = re.search(r"[A-Z]{4}[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d", upper)
     if container:
         value = re.sub(r"[\s-]+", "", container.group(0))

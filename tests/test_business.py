@@ -33,6 +33,9 @@ class BusinessRulesTest(unittest.TestCase):
     def test_prd_examples_are_detected_correctly(self):
         self.assertEqual(detect_query_type("MSKU1234567").query_type, "container")
         self.assertEqual(detect_query_type("MOLU1234567").query_type, "bill")
+        real_cosco_bill = detect_query_type("COAU7269097310")
+        self.assertEqual(real_cosco_bill.normalized, "COAU7269097310")
+        self.assertEqual(real_cosco_bill.query_type, "bill")
         self.assertEqual(detect_query_type("MAERSK EMDEN").query_type, "vessel")
         extracted = detect_query_type("箱号：MSKU 1234567，预计下周到港")
         self.assertEqual(extracted.normalized, "MSKU1234567")
