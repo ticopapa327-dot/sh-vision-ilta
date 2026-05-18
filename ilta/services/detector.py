@@ -13,7 +13,7 @@ VESSEL_HINT_RE = re.compile(r"[A-Z][A-Z0-9 .-]{2,}")
 
 KNOWN_CONTAINER_PREFIXES = get_known_container_prefixes()
 KNOWN_BILL_PREFIXES = get_known_bill_prefixes()
-BILL_FIRST_PREFIXES = {"MOLU", "ONEY", "COSC"}
+BILL_FIRST_PREFIXES = {"MOLU", "ONEY", "COSC", "COAU"}
 
 
 @dataclass(frozen=True)
@@ -65,6 +65,15 @@ def extract_query_candidate(raw_text: str) -> tuple[str, str]:
     vessel_id = re.search(r"(?:IMO|MMSI|国际海事组织编号|水上移动通信业务标识码)[:：#\s-]*(\d{7,9})", upper)
     if vessel_id:
         return vessel_id.group(1), "已从粘贴文本中提取船舶唯一编号"
+
+    labeled_bill = re.search(
+        r"(?:BILL\s+OF\s+LADING\s+NO\.?|B/L\s*(?:NO\.?|NUMBER)?|BL\s*(?:NO\.?|NUMBER)?|提单号)"
+        r"[\s:：.#-]*([A-Z]{2,8}[\s-]*\d(?:[\s-]*\d){3,14})",
+        upper,
+    )
+    if labeled_bill:
+        value = re.sub(r"[\s-]+", "", labeled_bill.group(1))
+        return value, "已从粘贴文本中提取提单号"
 
     container = re.search(r"[A-Z]{4}[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d", upper)
     if container:

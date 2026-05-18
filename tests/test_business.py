@@ -6,6 +6,7 @@ from pathlib import Path
 from ilta import create_app
 from ilta.config import AppConfig
 from ilta.services.carriers import (
+    CARRIER_PROFILES,
     build_business_context,
     get_known_bill_prefixes,
     get_known_container_prefixes,
@@ -48,6 +49,14 @@ class BusinessRulesTest(unittest.TestCase):
         mmsi = detect_query_type("MMSI：563123456")
         self.assertEqual(mmsi.normalized, "563123456")
         self.assertEqual(mmsi.query_type, "vessel")
+        bill_text = (
+            "Booking No. 7269097310 Bill of Lading No. COAU7269097310 "
+            "Ocean Vessel Voy. No. XIN BEI LUN 285S "
+            "Container / Seal No. FBIU5656999 / CW145593"
+        )
+        real_bill = detect_query_type(bill_text)
+        self.assertEqual(real_bill.normalized, "COAU7269097310")
+        self.assertEqual(real_bill.query_type, "bill")
 
     def test_carrier_identification(self):
         self.assertEqual(identify_carrier("container", "MSKU1234567")["name"], "马士基")
@@ -56,6 +65,7 @@ class BusinessRulesTest(unittest.TestCase):
         self.assertEqual(identify_carrier("container", "HMMU1234567")["name"], "现代商船")
         self.assertEqual(identify_carrier("container", "YMLU1234567")["name"], "阳明海运")
         self.assertEqual(identify_carrier("container", "PILU1234567")["name"], "太平船务")
+        self.assertEqual(identify_carrier("bill", "COAU7269097310")["name"], CARRIER_PROFILES["cosco"]["name"])
 
     def test_container_check_digit(self):
         body = "MSKU123456"
@@ -84,6 +94,7 @@ class BusinessRulesTest(unittest.TestCase):
     def test_detector_prefix_sets_are_derived_from_carriers(self):
         self.assertIn("HMMU", get_known_container_prefixes())
         self.assertIn("YMMU", get_known_bill_prefixes())
+        self.assertIn("COAU", get_known_bill_prefixes())
         self.assertEqual(detect_query_type("YMLU1234567").query_type, "container")
         self.assertEqual(detect_query_type("MOLU1234567").query_type, "bill")
 

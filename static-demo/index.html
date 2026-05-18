@@ -58,12 +58,13 @@
         <input id="queryInput" class="form-control" placeholder="输入箱号、提单号或船名航次" autocomplete="off">
         <button class="btn btn-primary" type="submit">查询</button>
       </div>
-      <div class="examples">示例：箱号 MSKU1234567；提单号 MOLU1234567；船名 MAERSK EMDEN</div>
+      <div class="examples">示例：箱号 MSKU1234567；提单号 COAU7269097310；船名 MAERSK EMDEN</div>
       <div class="example-actions mt-2">
         <button class="example-chip" type="button" data-example="MSKU1234567">箱号示例</button>
-        <button class="example-chip" type="button" data-example="MOLU1234567">提单示例</button>
+        <button class="example-chip" type="button" data-example="COAU7269097310">提单示例</button>
         <button class="example-chip" type="button" data-example="MAERSK EMDEN">船名示例</button>
         <button class="example-chip" type="button" data-example="箱号：MSKU 1234567，预计下周到港">粘贴文本示例</button>
+        <button class="example-chip" type="button" data-example="Bill of Lading No. COAU7269097310 Ocean Vessel Voy. No. XIN BEI LUN 285S Container / Seal No. FBIU5656999 / CW145593">提单文本示例</button>
         <button class="example-chip" type="button" data-example="箱号：ＭＳＫＵ １２３４５６７">全角编号示例</button>
         <button class="example-chip" type="button" data-example="MMSI 563123456">船舶编号示例</button>
       </div>
@@ -98,7 +99,7 @@
 const carriers=[
   {name:"马士基",keys:["MSKU","MSCU","MAEU","MRKU","MRSU","SEAU","SESU","MCPU","MAERSK","SEALAND"],url:"https://www.maersk.com/tracking/"},
   {name:"地中海航运",keys:["MSMU","MEDU","MSDU","CAIU","GLDU","MSCU","MSC","MEDITERRANEAN"],url:"https://www.msc.com/en/track-a-shipment"},
-  {name:"中远海运",keys:["COSU","CSNU","CBHU","CCLU","COCU","COSC","COSCO","CSCL"],url:"https://elines.coscoshipping.com/ebusiness/cargoTracking"},
+  {name:"中远海运",keys:["COSU","CSNU","CBHU","CCLU","COCU","COSC","COAU","COSCO","CSCL"],url:"https://elines.coscoshipping.com/ebusiness/cargoTracking"},
   {name:"达飞轮船",keys:["CMAU","CGMU","APLU","ANLU","CNCU","CMDU","CMA CGM","CMA"],url:"https://www.cma-cgm.com/eBusiness/Tracking"},
   {name:"海洋网联船务",keys:["ONEU","ONEY","MOLU","NYKU","KKFU","KMTU","ONE","OCEAN NETWORK"],url:"https://ecomm.one-line.com/ecom/CUP_HOM_3301.do"},
   {name:"赫伯罗特",keys:["HLBU","HLCU","HLXU","UACU","HAPAG"],url:"https://www.hapag-lloyd.com/en/online-business/track/track.html"},
@@ -110,7 +111,7 @@ const carriers=[
   {name:"太平船务",keys:["PILU","PCIU","PCIY","PIL"],url:"https://www.pilship.com/"},
   {name:"万海航运",keys:["WHLU","WHSU","WANU","WHLC","WAN HAI","WANHAI"],url:"https://www.wanhai.com/views/cargoTrack/CargoTrackList.xhtml"}
 ];
-const appVersion="v0.3.4";
+const appVersion="v0.3.5";
 const vesselChannels=[
   {name:"船讯网船舶定位",url:"https://www.shipxy.com/"},
   {name:"船舶定位公开查询",url:"https://www.vesselfinder.com/"},
@@ -146,8 +147,8 @@ document.querySelector("#exportHistory").addEventListener("click",exportHistory)
 document.querySelector("#clearHistory").addEventListener("click",()=>{localStorage.removeItem("iltaHistory");renderHistory()});
 renderHistory();
 function normalizeRaw(q){return String(q||"").normalize("NFKC").trim()}
-function extractQuery(q){const raw=normalizeRaw(q);const up=raw.toUpperCase();const compact=up.replace(/[\s-]+/g,"");const vesselId=up.match(/(?:IMO|MMSI|国际海事组织编号|水上移动通信业务标识码)[:：#\s-]*(\d{7,9})/);if(vesselId)return vesselId[1];const box=up.match(/[A-Z]{4}[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d/);if(box)return box[0].replace(/[\s-]+/g,"");const bill=compact.match(/[A-Z]{3,6}\d{6,14}/);if(bill)return bill[0];const vessel=up.match(/(?:船名|VESSEL|VESSEL NAME|船舶)[:：\s]+([A-Z0-9][A-Z0-9 .-]{2,40})/);return vessel?vessel[1].replace(/[ .-]+$/,""):raw}
-function typeOf(q){const c=normalizeRaw(q).toUpperCase().replace(/[\s-]+/g,"");if(/^\d{7}$|^\d{9}$/.test(c))return"vessel";if(/^[A-Z]{4}\d{7}$/.test(c)&&!["MOLU","ONEY","COSC"].includes(c.slice(0,4)))return"container";if(q.includes(" ")||/[A-Z]/i.test(q)&&!/^\w{3,6}\d{6,14}$/i.test(c))return"vessel";return"bill"}
+function extractQuery(q){const raw=normalizeRaw(q);const up=raw.toUpperCase();const compact=up.replace(/[\s-]+/g,"");const vesselId=up.match(/(?:IMO|MMSI|国际海事组织编号|水上移动通信业务标识码)[:：#\s-]*(\d{7,9})/);if(vesselId)return vesselId[1];const labeledBill=up.match(/(?:BILL\s+OF\s+LADING\s+NO\.?|B\/L\s*(?:NO\.?|NUMBER)?|BL\s*(?:NO\.?|NUMBER)?|提单号)[\s:：.#-]*([A-Z]{2,8}[\s-]*\d(?:[\s-]*\d){3,14})/);if(labeledBill)return labeledBill[1].replace(/[\s-]+/g,"");const box=up.match(/[A-Z]{4}[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d[\s-]*\d/);if(box)return box[0].replace(/[\s-]+/g,"");const bill=compact.match(/[A-Z]{3,6}\d{6,14}/);if(bill)return bill[0];const vessel=up.match(/(?:船名|VESSEL|VESSEL NAME|船舶)[:：\s]+([A-Z0-9][A-Z0-9 .-]{2,40})/);return vessel?vessel[1].replace(/[ .-]+$/,""):raw}
+function typeOf(q){const c=normalizeRaw(q).toUpperCase().replace(/[\s-]+/g,"");if(/^\d{7}$|^\d{9}$/.test(c))return"vessel";if(/^[A-Z]{4}\d{7}$/.test(c)&&!["MOLU","ONEY","COSC","COAU"].includes(c.slice(0,4)))return"container";if(q.includes(" ")||/[A-Z]/i.test(q)&&!/^\w{3,6}\d{6,14}$/i.test(c))return"vessel";return"bill"}
 function carrierOf(q){const up=normalizeRaw(q).toUpperCase();return carriers.find(c=>c.keys.some(k=>up.includes(k)))||{name:"暂未识别",url:"https://www.vesselfinder.com/container-tracking"}}
 function updatePreview(){const raw=document.querySelector("#queryInput").value;const box=document.querySelector("#inputPreview");if(!raw.trim()){box.style.display="none";box.innerHTML="";return}const q=extractQuery(raw);const type=typeOf(q);const carrier=carrierOf(q);const quality=qualityOf(type,q);const qualityText=type==="container"?` · ${quality.ok?"校验位通过":"建议核对箱号"}`:"";box.style.display="block";box.innerHTML=`<strong>识别预览：</strong>${typeLabel(type)} · ${esc(q.toUpperCase())} · ${esc(carrier.name)}${qualityText}<br><span>${esc(quality.message)} 点击查询后会生成真实免费入口，并可一键复制查询号。</span>`}
 function run(raw){const q=extractQuery(raw);const type=typeOf(q);const data=JSON.parse(JSON.stringify(samples[type]));const c=carrierOf(q);applyFreePortal(data,type,c,q);document.querySelectorAll(".nav-link").forEach(n=>n.classList.toggle("active",n.dataset.tab===type));render(data,type,c,q,raw);saveHistory(q,type)}

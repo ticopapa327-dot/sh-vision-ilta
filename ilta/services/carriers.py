@@ -32,7 +32,7 @@ CARRIER_PROFILES = {
         "name": "中远海运",
         "aliases": ["COSCO", "CSCL"],
         "container_prefixes": ["COSU", "CSNU", "CBHU", "CCLU", "COCU"],
-        "bill_prefixes": ["COSU", "COSC", "CSNU"],
+        "bill_prefixes": ["COSU", "COSC", "CSNU", "COAU"],
         "platform": {
             "name": "中远海运官方货物跟踪",
             "url": "https://elines.coscoshipping.com/ebusiness/cargoTracking",
